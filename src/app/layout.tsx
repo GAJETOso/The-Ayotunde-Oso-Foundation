@@ -227,6 +227,7 @@ export default function RootLayout({
         <Script
           src="https://komvia-ai-os.vercel.app/js/embed.js"
           data-project="ayotunde-oso-foundation"
+          data-position="left"
           strategy="lazyOnload"
         />
       </body>
