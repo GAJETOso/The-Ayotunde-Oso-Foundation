@@ -6,6 +6,7 @@ import { motion, useInView } from 'framer-motion'
 import { ArrowRight, MapPin, Target } from 'lucide-react'
 import { cn, formatCurrencyCompact } from '@/lib/utils'
 import { PROJECTS } from '@/data/projects'
+import Image from 'next/image'
 
 const NGN_PER_USD = 1640
 
@@ -75,11 +76,13 @@ export function LatestProjects() {
               >
                 {/* Image */}
                 <div className="relative aspect-[16/9] overflow-hidden">
-                  <img
+                  <Image
                     src={project.image}
                     alt={project.title}
+                    width={640}
+                    height={360}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    loading="lazy"
                   />
                   {/* Status badge */}
                   <span

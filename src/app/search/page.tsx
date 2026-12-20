@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { PageHero } from '@/components/shared/PageHero';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useSearch, type SearchApiResult } from '@/hooks/useSearch';
 
 interface SearchResult {
   id: string;
@@ -36,13 +37,17 @@ const STATIC_RESULTS: SearchResult[] = [
   { id: '10', title: 'Apply for a Grant', excerpt: 'AOF offers community grants from ₦50,000 to ₦5,000,000 for organizations delivering impact in our program areas.', type: 'page', url: '/resources/grants' },
 ];
 
-function useDebounce<T>(value: T, delay: number): T {
-  const [debouncedValue, setDebouncedValue] = useState(value);
-  useEffect(() => {
-    const handler = setTimeout(() => setDebouncedValue(value), delay);
-    return () => clearTimeout(handler);
-  }, [value, delay]);
-  return debouncedValue;
+function toPageResult(r: SearchApiResult): SearchResult {
+  const category = r.category.toLowerCase();
+  const type = category === 'event' || category === 'program' ? category : 'article';
+  return { id: r.id, title: r.title, excerpt: r.excerpt, type, url: r.href };
+}
+
+function matchStatic(q: string): SearchResult[] {
+  const lower = q.toLowerCase();
+  return STATIC_RESULTS.filter(r =>
+    r.title.toLowerCase().includes(lower) || r.excerpt.toLowerCase().includes(lower)
+  );
 }
 
 export default function SearchPage() {
@@ -50,44 +55,13 @@ export default function SearchPage() {
   const initialQuery = searchParams.get('q') || '';
 
   const [query, setQuery] = useState(initialQuery);
-  const [results, setResults] = useState<SearchResult[]>([]);
-  const [loading, setLoading] = useState(false);
+  const { debouncedQuery, results: apiResults, isError, isPending: loading } = useSearch(query);
 
-  const debouncedQuery = useDebounce(query, 300);
-
-  const performSearch = useCallback(async (q: string) => {
-    if (!q.trim()) {
-      setResults([]);
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-      if (res.ok) {
-        const data = await res.json();
-        setResults(data.results || []);
-      } else {
-        // Fall back to client-side static search
-        const lower = q.toLowerCase();
-        setResults(STATIC_RESULTS.filter(r =>
-          r.title.toLowerCase().includes(lower) ||
-          r.excerpt.toLowerCase().includes(lower)
-        ));
-      }
-    } catch {
-      const lower = q.toLowerCase();
-      setResults(STATIC_RESULTS.filter(r =>
-        r.title.toLowerCase().includes(lower) ||
-        r.excerpt.toLowerCase().includes(lower)
-      ));
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    performSearch(debouncedQuery);
-  }, [debouncedQuery, performSearch]);
+  const results = useMemo<SearchResult[]>(() => {
+    if (!debouncedQuery) return [];
+    if (!isError && apiResults?.length) return apiResults.map(toPageResult);
+    return matchStatic(debouncedQuery);
+  }, [debouncedQuery, apiResults, isError]);
 
   return (
     <main className="min-h-screen">

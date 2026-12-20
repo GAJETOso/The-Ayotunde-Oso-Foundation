@@ -3,6 +3,7 @@ import { z } from 'zod'
 import prisma from '@/lib/db'
 import { sendEmail } from '@/lib/email'
 import { cache } from '@/lib/redis'
+import { runInBackground } from '@/lib/background'
 
 const VolunteerSchema = z.object({
   email: z.string().email(),
@@ -57,26 +58,29 @@ export async function POST(req: NextRequest) {
       },
     })
 
-    // Notify team
-    await sendEmail({
-      to: process.env.VOLUNTEER_EMAIL || process.env.CONTACT_EMAIL || 'volunteers@ayotundeosofoundation.org',
-      subject: `New Volunteer Application: ${data.firstName} ${data.lastName}`,
-      html: `<p>New volunteer application from <strong>${data.firstName} ${data.lastName}</strong> (${data.email}).</p>
-             <p>Programs of interest: ${data.programs.join(', ') || 'General'}</p>
-             <p>Motivation: ${data.motivation}</p>
-             <p><a href="${process.env.NEXT_PUBLIC_APP_URL}/admin/volunteers/${volunteer.id}">Review Application</a></p>`,
-    })
-
-    // Confirm to applicant
-    await sendEmail({
-      to: data.email,
-      subject: 'Volunteer Application Received — The Ayotunde Oso Foundation',
-      html: `<div style="font-family:sans-serif">
-               <h2>Thank you, ${data.firstName}!</h2>
-               <p>We have received your volunteer application. Our team will review it and contact you within 5-7 business days.</p>
-               <p>In the meantime, feel free to explore our programs at <a href="${process.env.NEXT_PUBLIC_APP_URL}/programs">ayotundeosofoundation.org/programs</a>.</p>
-             </div>`,
-    })
+    runInBackground('volunteer emails', () =>
+      Promise.all([
+        // Notify team
+        sendEmail({
+          to: process.env.VOLUNTEER_EMAIL || process.env.CONTACT_EMAIL || 'volunteers@ayotundeosofoundation.org',
+          subject: `New Volunteer Application: ${data.firstName} ${data.lastName}`,
+          html: `<p>New volunteer application from <strong>${data.firstName} ${data.lastName}</strong> (${data.email}).</p>
+                 <p>Programs of interest: ${data.programs.join(', ') || 'General'}</p>
+                 <p>Motivation: ${data.motivation}</p>
+                 <p><a href="${process.env.NEXT_PUBLIC_APP_URL}/admin/volunteers/${volunteer.id}">Review Application</a></p>`,
+        }),
+        // Confirm to applicant
+        sendEmail({
+          to: data.email,
+          subject: 'Volunteer Application Received — The Ayotunde Oso Foundation',
+          html: `<div style="font-family:sans-serif">
+                   <h2>Thank you, ${data.firstName}!</h2>
+                   <p>We have received your volunteer application. Our team will review it and contact you within 5-7 business days.</p>
+                   <p>In the meantime, feel free to explore our programs at <a href="${process.env.NEXT_PUBLIC_APP_URL}/programs">ayotundeosofoundation.org/programs</a>.</p>
+                 </div>`,
+        }),
+      ])
+    )
 
     return NextResponse.json({ success: true, volunteerId: volunteer.id })
   } catch (error) {

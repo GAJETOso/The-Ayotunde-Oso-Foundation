@@ -3,7 +3,11 @@ import Anthropic from '@anthropic-ai/sdk'
 import { cache } from '@/lib/redis'
 import { KOMAI_CONFIG } from '@/lib/constants'
 
-const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! })
+const client = new Anthropic({
+  apiKey: process.env.ANTHROPIC_API_KEY!,
+  timeout: 30_000,
+  maxRetries: 1,
+})
 
 export const runtime = 'edge'
 
@@ -41,7 +45,7 @@ export async function POST(req: NextRequest) {
         role: 'user',
         content: 'Hello'
       }],
-    })
+    }, { signal: req.signal })
 
     const encoder = new TextEncoder()
     const readable = new ReadableStream({

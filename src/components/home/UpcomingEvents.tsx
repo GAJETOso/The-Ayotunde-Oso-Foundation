@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { motion, useInView } from 'framer-motion'
 import { ArrowRight, MapPin, Users } from 'lucide-react'
 import { EVENTS } from '@/data/events'
+import Image from 'next/image'
 
 const UPCOMING_EVENTS = EVENTS.filter((e) => e.status === 'UPCOMING').slice(0, 3)
 
@@ -79,11 +80,13 @@ export function UpcomingEvents() {
 
                 {/* Image */}
                 <div className="h-16 w-24 flex-shrink-0 overflow-hidden rounded-xl">
-                  <img
+                  <Image
                     src={event.image}
                     alt=""
+                    width={96}
+                    height={64}
+                    sizes="96px"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-                    loading="lazy"
                   />
                 </div>
 

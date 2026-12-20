@@ -3,6 +3,7 @@ import { z } from 'zod'
 import prisma from '@/lib/db'
 import { sendRefundRequestNotification } from '@/lib/email'
 import { cache } from '@/lib/redis'
+import { runInBackground } from '@/lib/background'
 
 const RefundSchema = z.object({
   name: z.string().min(2).max(100),
@@ -69,18 +70,20 @@ export async function POST(req: NextRequest) {
       data: { name, email, phone, subject, message },
     })
 
-    await sendRefundRequestNotification({
-      name,
-      email,
-      donationDate,
-      amount,
-      currency,
-      transactionRef,
-      paymentMethod,
-      reason: reasonLabels[reason],
-      description,
-      referenceNumber,
-    })
+    runInBackground('refund request notification', () =>
+      sendRefundRequestNotification({
+        name,
+        email,
+        donationDate,
+        amount,
+        currency,
+        transactionRef,
+        paymentMethod,
+        reason: reasonLabels[reason],
+        description,
+        referenceNumber,
+      })
+    )
 
     return NextResponse.json({ success: true, referenceNumber })
   } catch (error) {

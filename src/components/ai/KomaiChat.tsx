@@ -24,6 +24,105 @@ type KomaiChatProps = {
   onMinimize: () => void
 }
 
+const MessageItem = React.memo(function MessageItem({
+  message,
+  onCopy,
+  onFeedback,
+}: {
+  message: Message
+  onCopy: (content: string) => void
+  onFeedback: (id: string, feedback: 'up' | 'down') => void
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+      className={cn(
+        'flex gap-2.5',
+        message.role === 'user' && 'flex-row-reverse'
+      )}
+    >
+      {/* Avatar */}
+      <div className={cn(
+        'size-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5',
+        message.role === 'assistant'
+          ? 'bg-brand-100 dark:bg-brand-900/40 text-brand-700'
+          : 'bg-gold-100 dark:bg-gold-900/30 text-gold-700'
+      )}>
+        {message.role === 'assistant'
+          ? <Bot className="size-4" />
+          : <User className="size-4" />
+        }
+      </div>
+
+      {/* Bubble */}
+      <div className={cn(
+        'group max-w-[80%] space-y-1',
+        message.role === 'user' && 'items-end flex flex-col'
+      )}>
+        <div className={cn(
+          'rounded-2xl px-4 py-2.5 text-sm leading-relaxed',
+          message.role === 'assistant'
+            ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 rounded-tl-sm'
+            : 'bg-brand-700 text-white rounded-tr-sm'
+        )}>
+          {message.content || (
+            <span className="flex items-center gap-1">
+              <span className="size-1.5 bg-brand-400 rounded-full animate-bounce [animation-delay:0ms]" />
+              <span className="size-1.5 bg-brand-400 rounded-full animate-bounce [animation-delay:150ms]" />
+              <span className="size-1.5 bg-brand-400 rounded-full animate-bounce [animation-delay:300ms]" />
+            </span>
+          )}
+          {message.isStreaming && message.content && (
+            <span className="inline-block size-1 bg-brand-600 rounded-full ml-0.5 animate-pulse" />
+          )}
+        </div>
+
+        {/* Actions */}
+        {message.role === 'assistant' && !message.isStreaming && message.content && (
+          <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+            <button
+              onClick={() => onCopy(message.content)}
+              className="p-1 rounded text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors"
+              title="Copy"
+            >
+              <Copy className="size-3" />
+            </button>
+            <button
+              onClick={() => onFeedback(message.id, 'up')}
+              className={cn(
+                'p-1 rounded transition-colors',
+                message.feedback === 'up'
+                  ? 'text-emerald-600'
+                  : 'text-neutral-400 hover:text-emerald-600'
+              )}
+              title="Helpful"
+            >
+              <ThumbsUp className="size-3" />
+            </button>
+            <button
+              onClick={() => onFeedback(message.id, 'down')}
+              className={cn(
+                'p-1 rounded transition-colors',
+                message.feedback === 'down'
+                  ? 'text-red-500'
+                  : 'text-neutral-400 hover:text-red-500'
+              )}
+              title="Not helpful"
+            >
+              <ThumbsDown className="size-3" />
+            </button>
+            <span className="text-[10px] text-neutral-400 ml-1">
+              {formatRelativeDate(message.timestamp)}
+            </span>
+          </div>
+        )}
+      </div>
+    </motion.div>
+  )
+})
+
 export function KomaiChat({ onClose, onMinimize }: KomaiChatProps) {
   const [messages, setMessages] = React.useState<Message[]>([
     {
@@ -143,14 +242,14 @@ export function KomaiChat({ onClose, onMinimize }: KomaiChatProps) {
 
   const handleSuggestion = (prompt: string) => sendMessage(prompt)
 
-  const copyMessage = async (content: string) => {
+  const copyMessage = React.useCallback(async (content: string) => {
     await navigator.clipboard.writeText(content)
     toast('Copied to clipboard', { icon: '📋' })
-  }
+  }, [])
 
-  const handleFeedback = (messageId: string, feedback: 'up' | 'down') => {
+  const handleFeedback = React.useCallback((messageId: string, feedback: 'up' | 'down') => {
     setMessages(prev => prev.map(m => m.id === messageId ? { ...m, feedback } : m))
-  }
+  }, [])
 
   const clearChat = () => {
     abortControllerRef.current?.abort()
@@ -239,93 +338,12 @@ export function KomaiChat({ onClose, onMinimize }: KomaiChatProps) {
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
         <AnimatePresence initial={false}>
           {messages.map(message => (
-            <motion.div
+            <MessageItem
               key={message.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-              className={cn(
-                'flex gap-2.5',
-                message.role === 'user' && 'flex-row-reverse'
-              )}
-            >
-              {/* Avatar */}
-              <div className={cn(
-                'size-7 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5',
-                message.role === 'assistant'
-                  ? 'bg-brand-100 dark:bg-brand-900/40 text-brand-700'
-                  : 'bg-gold-100 dark:bg-gold-900/30 text-gold-700'
-              )}>
-                {message.role === 'assistant'
-                  ? <Bot className="size-4" />
-                  : <User className="size-4" />
-                }
-              </div>
-
-              {/* Bubble */}
-              <div className={cn(
-                'group max-w-[80%] space-y-1',
-                message.role === 'user' && 'items-end flex flex-col'
-              )}>
-                <div className={cn(
-                  'rounded-2xl px-4 py-2.5 text-sm leading-relaxed',
-                  message.role === 'assistant'
-                    ? 'bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100 rounded-tl-sm'
-                    : 'bg-brand-700 text-white rounded-tr-sm'
-                )}>
-                  {message.content || (
-                    <span className="flex items-center gap-1">
-                      <span className="size-1.5 bg-brand-400 rounded-full animate-bounce [animation-delay:0ms]" />
-                      <span className="size-1.5 bg-brand-400 rounded-full animate-bounce [animation-delay:150ms]" />
-                      <span className="size-1.5 bg-brand-400 rounded-full animate-bounce [animation-delay:300ms]" />
-                    </span>
-                  )}
-                  {message.isStreaming && message.content && (
-                    <span className="inline-block size-1 bg-brand-600 rounded-full ml-0.5 animate-pulse" />
-                  )}
-                </div>
-
-                {/* Actions */}
-                {message.role === 'assistant' && !message.isStreaming && message.content && (
-                  <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <button
-                      onClick={() => copyMessage(message.content)}
-                      className="p-1 rounded text-neutral-400 hover:text-neutral-700 dark:hover:text-neutral-200 transition-colors"
-                      title="Copy"
-                    >
-                      <Copy className="size-3" />
-                    </button>
-                    <button
-                      onClick={() => handleFeedback(message.id, 'up')}
-                      className={cn(
-                        'p-1 rounded transition-colors',
-                        message.feedback === 'up'
-                          ? 'text-emerald-600'
-                          : 'text-neutral-400 hover:text-emerald-600'
-                      )}
-                      title="Helpful"
-                    >
-                      <ThumbsUp className="size-3" />
-                    </button>
-                    <button
-                      onClick={() => handleFeedback(message.id, 'down')}
-                      className={cn(
-                        'p-1 rounded transition-colors',
-                        message.feedback === 'down'
-                          ? 'text-red-500'
-                          : 'text-neutral-400 hover:text-red-500'
-                      )}
-                      title="Not helpful"
-                    >
-                      <ThumbsDown className="size-3" />
-                    </button>
-                    <span className="text-[10px] text-neutral-400 ml-1">
-                      {formatRelativeDate(message.timestamp)}
-                    </span>
-                  </div>
-                )}
-              </div>
-            </motion.div>
+              message={message}
+              onCopy={copyMessage}
+              onFeedback={handleFeedback}
+            />
           ))}
         </AnimatePresence>
         <div ref={messagesEndRef} />

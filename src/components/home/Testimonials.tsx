@@ -5,6 +5,7 @@ import { motion, useInView, AnimatePresence } from 'framer-motion'
 import { Quote, Star, ChevronLeft, ChevronRight } from 'lucide-react'
 import { FEATURED_TESTIMONIALS } from '@/data/testimonials'
 import { cn } from '@/lib/utils'
+import Image from 'next/image'
 
 export function Testimonials() {
   const ref = useRef<HTMLDivElement>(null)
@@ -69,12 +70,16 @@ export function Testimonials() {
                   <div className="flex flex-col items-center gap-4 md:items-start">
                     <div className="relative">
                       <div className="h-20 w-20 overflow-hidden rounded-full ring-4 ring-gold/30 md:h-24 md:w-24">
-                        <img
-                          src={current.image}
-                          alt={current.name}
-                          className="h-full w-full object-cover"
-                          loading="lazy"
-                        />
+                        {current.image && (
+                          <Image
+                            src={current.image}
+                            alt={current.name}
+                            width={96}
+                            height={96}
+                            sizes="96px"
+                            className="h-full w-full object-cover"
+                          />
+                        )}
                       </div>
                       <div className="absolute -bottom-2 -right-2 flex h-8 w-8 items-center justify-center rounded-full bg-gold">
                         <Quote className="h-4 w-4 fill-forest-dark text-forest-dark" />
@@ -184,12 +189,16 @@ export function Testimonials() {
               )}
             >
               <div className="h-10 w-10 flex-shrink-0 overflow-hidden rounded-full">
-                <img
-                  src={t.image}
-                  alt={t.name}
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                />
+                {t.image && (
+                  <Image
+                    src={t.image}
+                    alt={t.name}
+                    width={40}
+                    height={40}
+                    sizes="40px"
+                    className="h-full w-full object-cover"
+                  />
+                )}
               </div>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold text-brand-900">{t.name}</p>

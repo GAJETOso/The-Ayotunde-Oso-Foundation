@@ -4,6 +4,7 @@ import { useRef } from 'react'
 import Link from 'next/link'
 import { motion, useInView } from 'framer-motion'
 import { Users, Heart, Clock, Globe, ArrowRight } from 'lucide-react'
+import Image from 'next/image'
 
 const VOLUNTEER_BENEFITS = [
   {
@@ -48,11 +49,13 @@ export function VolunteerCTA() {
             className="relative"
           >
             <div className="aspect-[4/5] overflow-hidden rounded-3xl">
-              <img
+              <Image
                 src="https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=800"
                 alt="Volunteers working together in the community"
+                width={800}
+                height={1000}
+                sizes="(min-width: 1024px) 50vw, 100vw"
                 className="h-full w-full object-cover"
-                loading="lazy"
               />
             </div>
             {/* Floating volunteer count */}
@@ -67,9 +70,12 @@ export function VolunteerCTA() {
                     key={i}
                     className="h-8 w-8 overflow-hidden rounded-full border-2 border-white"
                   >
-                    <img
+                    <Image
                       src={`https://i.pravatar.cc/32?img=${i + 20}`}
                       alt=""
+                      width={32}
+                      height={32}
+                      unoptimized
                       className="h-full w-full object-cover"
                     />
                   </div>
