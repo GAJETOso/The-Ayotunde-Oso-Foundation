@@ -8,6 +8,7 @@ import { FOUNDATION, CORE_VALUES, IMPACT_STATS } from '@/lib/constants'
 import {
   Shield, Heart, Eye, CheckCircle, Lightbulb, Zap, Users, Globe, Leaf, Hand
 } from 'lucide-react'
+import Image from 'next/image'
 
 const VALUE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   integrity: Shield,
@@ -102,37 +103,45 @@ export function MissionSection() {
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-4">
                 <div className="aspect-[4/5] overflow-hidden rounded-3xl">
-                  <img
+                  <Image
                     src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=600"
                     alt="Young girl studying with bright eyes"
+                    width={600}
+                    height={750}
+                    sizes="(min-width: 1024px) 25vw, 45vw"
                     className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-                    loading="lazy"
                   />
                 </div>
                 <div className="aspect-square overflow-hidden rounded-3xl">
-                  <img
+                  <Image
                     src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=600"
                     alt="Community health workers"
+                    width={600}
+                    height={600}
+                    sizes="(min-width: 1024px) 25vw, 45vw"
                     className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-                    loading="lazy"
                   />
                 </div>
               </div>
               <div className="mt-12 space-y-4">
                 <div className="aspect-square overflow-hidden rounded-3xl">
-                  <img
+                  <Image
                     src="https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?w=600"
                     alt="Volunteers planting trees"
+                    width={600}
+                    height={600}
+                    sizes="(min-width: 1024px) 25vw, 45vw"
                     className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-                    loading="lazy"
                   />
                 </div>
                 <div className="aspect-[4/5] overflow-hidden rounded-3xl">
-                  <img
+                  <Image
                     src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=600"
                     alt="Youth mentorship session"
+                    width={600}
+                    height={750}
+                    sizes="(min-width: 1024px) 25vw, 45vw"
                     className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
-                    loading="lazy"
                   />
                 </div>
               </div>
@@ -152,9 +161,12 @@ export function MissionSection() {
                     key={i}
                     className="h-7 w-7 overflow-hidden rounded-full border-2 border-white"
                   >
-                    <img
+                    <Image
                       src={`https://i.pravatar.cc/28?img=${i + 10}`}
                       alt=""
+                      width={28}
+                      height={28}
+                      unoptimized
                       className="h-full w-full object-cover"
                     />
                   </div>

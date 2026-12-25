@@ -21,6 +21,12 @@ jest.mock('@/lib/redis', () => ({
   },
 }));
 
+jest.mock('@/lib/background', () => ({
+  runInBackground: (_label: string, task: () => Promise<unknown>) => {
+    void task();
+  },
+}));
+
 jest.mock('@/lib/email', () => ({
   sendContactConfirmation: jest.fn().mockResolvedValue(undefined),
 }));

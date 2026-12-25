@@ -3,6 +3,7 @@ import { z } from 'zod'
 import prisma from '@/lib/db'
 import { sendNewsletterConfirmation } from '@/lib/email'
 import { cache } from '@/lib/redis'
+import { runInBackground } from '@/lib/background'
 
 const SubscribeSchema = z.object({
   email: z.string().email(),
@@ -43,7 +44,7 @@ export async function POST(req: NextRequest) {
       data: { email, firstName, source, confirmedAt: new Date() },
     })
 
-    await sendNewsletterConfirmation(email)
+    runInBackground('newsletter confirmation email', () => sendNewsletterConfirmation(email))
 
     return NextResponse.json({ success: true, message: 'Successfully subscribed! Check your email for confirmation.' })
   } catch (error) {

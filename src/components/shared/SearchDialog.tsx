@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Search, X, FileText, Users, Calendar, Heart, BookOpen, ArrowRight, Command } from 'lucide-react'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { cn } from '@/lib/utils'
+import { useSearch, type SearchApiResult } from '@/hooks/useSearch'
 
 type SearchResult = {
   id: string
@@ -25,6 +26,12 @@ const QUICK_LINKS: SearchResult[] = [
   { id: '6', title: 'Apply for Grants', excerpt: 'Community grant application portal', href: '/resources/grants', category: 'Resources', icon: FileText },
 ]
 
+const API_ICONS: Record<string, React.ElementType> = { FileText, Calendar, BookOpen }
+
+function toDialogResult(r: SearchApiResult): SearchResult {
+  return { ...r, icon: API_ICONS[r.icon] ?? FileText }
+}
+
 const CATEGORY_COLORS: Record<string, string> = {
   Action: 'bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300',
   Programs: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300',
@@ -41,46 +48,26 @@ type SearchDialogProps = {
 export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   const router = useRouter()
   const [query, setQuery] = React.useState('')
-  const [results, setResults] = React.useState<SearchResult[]>(QUICK_LINKS)
   const [selectedIndex, setSelectedIndex] = React.useState(0)
-  const [isLoading, setIsLoading] = React.useState(false)
   const inputRef = React.useRef<HTMLInputElement>(null)
+  const { results: apiResults, isPending: isLoading } = useSearch(query)
+
+  const results = React.useMemo<SearchResult[]>(() => {
+    const q = query.trim().toLowerCase()
+    if (!q) return QUICK_LINKS
+    if (apiResults?.length) return apiResults.map(toDialogResult)
+    return QUICK_LINKS.filter(
+      r => r.title.toLowerCase().includes(q) || r.excerpt.toLowerCase().includes(q)
+    )
+  }, [query, apiResults])
 
   React.useEffect(() => {
     if (open) {
       setQuery('')
-      setResults(QUICK_LINKS)
       setSelectedIndex(0)
       setTimeout(() => inputRef.current?.focus(), 100)
     }
   }, [open])
-
-  React.useEffect(() => {
-    if (!query.trim()) {
-      setResults(QUICK_LINKS)
-      return
-    }
-    setIsLoading(true)
-    const debounce = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`)
-        if (res.ok) {
-          const data = await res.json()
-          setResults(data.results?.length ? data.results : QUICK_LINKS.filter(r =>
-            r.title.toLowerCase().includes(query.toLowerCase()) ||
-            r.excerpt.toLowerCase().includes(query.toLowerCase())
-          ))
-        }
-      } catch {
-        setResults(QUICK_LINKS.filter(r =>
-          r.title.toLowerCase().includes(query.toLowerCase())
-        ))
-      } finally {
-        setIsLoading(false)
-      }
-    }, 300)
-    return () => clearTimeout(debounce)
-  }, [query])
 
   const handleSelect = (result: SearchResult) => {
     router.push(result.href)

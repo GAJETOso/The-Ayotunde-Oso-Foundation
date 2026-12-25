@@ -19,6 +19,8 @@ const DonationSchema = z.object({
   programDesignation: z.string().optional(),
 })
 
+const PROVIDER_TIMEOUT_MS = 10_000
+
 export async function POST(req: NextRequest) {
   try {
     const ip = req.headers.get('x-forwarded-for') ?? 'unknown'
@@ -91,6 +93,7 @@ export async function POST(req: NextRequest) {
           callback_url: `${process.env.NEXT_PUBLIC_APP_URL}/thank-you`,
           metadata: { donationId: donation.id },
         }),
+        signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
       })
       const paystackData = await paystackRes.json()
       responseData.authorizationUrl = paystackData.data?.authorization_url
@@ -110,6 +113,7 @@ export async function POST(req: NextRequest) {
           customer: { email: data.email, name: `${data.firstName} ${data.lastName}` },
           customizations: { title: 'AOF Donation', logo: `${process.env.NEXT_PUBLIC_APP_URL}/logo.png` },
         }),
+        signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
       })
       const flwData = await flwRes.json()
       responseData.authorizationUrl = flwData.data?.link
@@ -118,6 +122,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(responseData)
   } catch (error) {
     console.error('Donation API error:', error)
+    if (error instanceof Error && error.name === 'TimeoutError') {
+      return NextResponse.json(
+        { error: 'The payment provider took too long to respond. Please try again.' },
+        { status: 504 }
+      )
+    }
     return NextResponse.json({ error: 'Failed to process donation' }, { status: 500 })
   }
 }

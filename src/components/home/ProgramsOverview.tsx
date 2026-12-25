@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { PROGRAMS } from '@/lib/constants'
 import { cn } from '@/lib/utils'
+import Image from 'next/image'
 
 const ICONS: Record<string, ComponentType<{ className?: string }>> = {
   GraduationCap,
@@ -123,11 +124,13 @@ export function ProgramsOverview() {
               >
                 {/* Image */}
                 <div className="aspect-[16/9] overflow-hidden">
-                  <img
+                  <Image
                     src={program.image}
                     alt={program.name}
+                    width={640}
+                    height={360}
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                    loading="lazy"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
                 </div>

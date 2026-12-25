@@ -240,6 +240,8 @@ model Program {
   updatedAt   DateTime @updatedAt
 
   projects Project[]
+
+  @@index([isActive])
 }
 
 model Project {
@@ -285,6 +287,8 @@ model Partner {
   isFeatured  Boolean     @default(false)
   order       Int         @default(0)
   createdAt   DateTime    @default(now())
+
+  @@index([isFeatured])
 }
 
 enum PartnerType {

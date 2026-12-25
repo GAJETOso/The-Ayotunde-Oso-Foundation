@@ -4,6 +4,7 @@ import { useRef } from 'react'
 import Link from 'next/link'
 import { motion, useInView } from 'framer-motion'
 import { ArrowRight, Quote } from 'lucide-react'
+import Image from 'next/image'
 
 const STORIES = [
   {
@@ -97,11 +98,13 @@ export function SuccessStories() {
             >
               {/* Image */}
               <div className="aspect-[3/2] overflow-hidden">
-                <img
+                <Image
                   src={story.image}
                   alt={story.name}
+                  width={600}
+                  height={400}
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                   className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  loading="lazy"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-forest-dark via-forest-dark/30 to-transparent" />
               </div>
@@ -124,9 +127,12 @@ export function SuccessStories() {
 
                 <div className="flex items-center gap-3">
                   <div className="h-10 w-10 overflow-hidden rounded-full ring-2 ring-gold/20">
-                    <img
+                    <Image
                       src={story.image}
                       alt=""
+                      width={40}
+                      height={40}
+                      sizes="40px"
                       className="h-full w-full object-cover"
                     />
                   </div>

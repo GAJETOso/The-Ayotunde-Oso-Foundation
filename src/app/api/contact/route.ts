@@ -3,6 +3,7 @@ import { z } from 'zod'
 import prisma from '@/lib/db'
 import { sendContactConfirmation } from '@/lib/email'
 import { cache } from '@/lib/redis'
+import { runInBackground } from '@/lib/background'
 
 const ContactSchema = z.object({
   name: z.string().min(2).max(100),
@@ -38,7 +39,9 @@ export async function POST(req: NextRequest) {
       data: { name, email, phone, subject, message },
     })
 
-    await sendContactConfirmation({ name, email, subject, message })
+    runInBackground('contact confirmation email', () =>
+      sendContactConfirmation({ name, email, subject, message })
+    )
 
     return NextResponse.json({ success: true, message: 'Message received! We will respond within 2 business days.' })
   } catch (error) {
